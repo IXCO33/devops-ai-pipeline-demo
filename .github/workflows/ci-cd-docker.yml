@@ -1,0 +1,28 @@
+﻿name: CI/CD Docker Pipeline
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image (PR / CI check)
+        run: docker build -t lab-app:pr-check .
+
+  deploy-to-runner:
+    needs: build-and-verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [ self-hosted, docker-lab ]
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+
+      - name: Deploy containers with Docker Compose
+        run: docker compose up -d --build
