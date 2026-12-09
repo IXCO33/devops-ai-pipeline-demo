@@ -17,9 +17,9 @@ const diff = execSync(`git diff ${baseSha}..${headSha}`, {
 }).toString('utf8').slice(0, 24000);
 
 const prompt = [
-  'Actúa como revisor técnico senior en un pipeline DevOps/CI para una app React + Vite.',
-  'Revisa el siguiente diff de Pull Request en español y reporta de forma concisa:',
-  '1) Riesgos de bugs o lógica rota, 2) Seguridad o exposición de secretos, 3) Mejoras concretas.',
+  'Act\u00faa como revisor t\u00e9cnico senior en un pipeline DevOps/CI para una app React + Vite.',
+  'Revisa el siguiente diff de Pull Request en espa\u00f1ol y reporta de forma concisa:',
+  '1) Riesgos de bugs o l\u00f3gica rota, 2) Seguridad o exposici\u00f3n de secretos, 3) Mejoras concretas.',
   diff
 ].join('\n\n');
 
@@ -37,7 +37,7 @@ const res = await fetch(
 const data = await res.json();
 const reviewText =
   data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-  'No se recibió respuesta de revisión de Gemini.';
+  `Error de Gemini API (${res.status}): ${data?.error?.message || JSON.stringify(data)}`;
 
 if (ghToken && repo && prNumber) {
   await fetch(`https://api.github.com/repos/${repo}/issues/${prNumber}/comments`, {
@@ -47,7 +47,7 @@ if (ghToken && repo && prNumber) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      body: `### Revisión automática con Gemini\n\n${reviewText}`
+      body: `### Revisi\u00f3n autom\u00e1tica con Gemini\n\n${reviewText}`
     })
   });
 } else {
