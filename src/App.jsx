@@ -1,4 +1,5 @@
-﻿import React, { useState, useMemo, useRef, useEffect } from 'react';
+// Prueba de pipeline DevOps con revisión automática Gemini
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Users,
   Clock,
