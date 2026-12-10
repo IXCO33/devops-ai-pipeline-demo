@@ -24,5 +24,9 @@ jobs:
       - name: Checkout main branch
         uses: actions/checkout@v4
 
+      - name: Provision .env into workspace
+       shell: pwsh
+       run: Copy-Item "C:\actions-runner\.env" -Destination "${{ github.workspace }}\.env" -Force
+
       - name: Deploy containers with Docker Compose
         run: docker compose up -d --build
