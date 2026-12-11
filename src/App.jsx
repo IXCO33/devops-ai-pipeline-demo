@@ -1295,7 +1295,7 @@ export default function App() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight">
-                    Portal de Ocupación y Capacidad — Servicios Administrados (Gerecia de PROCESOS)
+                    Portal de Ocupación y Capacidad — Servicios Administrados (Gerencia de PROCESOS)
                   </h1>
                   <span className="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full">
                     Gerencia &amp; Delivery
