@@ -30,3 +30,21 @@ jobs:
 
       - name: Deploy containers with Docker Compose
         run: docker compose up -d --build
+
+      - name: Ejecutar Pruebas Unitarias (PU)
+        run: npm run test:report
+
+      - name: Publicar resumen de PU en el Pull Request
+        if: always()
+        run: |
+          echo "## Reporte de Pruebas Unitarias (Vitest)" >> $GITHUB_STEP_SUMMARY
+          echo "Estado: **${{ job.status }}**" >> $GITHUB_STEP_SUMMARY
+          cat test-results/junit.xml >> $GITHUB_STEP_SUMMARY
+
+      - name: Guardar evidencia de pruebas (Artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-pruebas-unitarias
+          path: test-results/junit.xml
+          retention-days: 30
