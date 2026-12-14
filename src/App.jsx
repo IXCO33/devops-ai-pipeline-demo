@@ -1,4 +1,5 @@
-﻿import React, { useState, useMemo, useRef, useEffect } from 'react';
+﻿import h3Logo from './assets/h3_logo.jpg';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Users,
   Clock,
@@ -1288,11 +1289,15 @@ export default function App() {
       <header className="bg-[#99001A] text-white border-b-4 border-[#C8102E] shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-            <div className="flex items-start sm:items-center gap-3.5">
-              <div className="bg-[#C8102E] border border-white/25 text-white font-black text-2xl px-3.5 py-2 rounded-lg shadow-sm shrink-0">
-                H3
-              </div>
-              <div>
+
+<div className="flex items-start sm:items-center gap-3.5">
+  <img
+    src={h3Logo}
+    alt="H3 Logo"
+    className="w-12 h-12 rounded-lg object-contain bg-white p-1 border border-white/25 shadow-sm shrink-0"
+  />
+  <div>
+
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight">
                     Portal de Ocupación y Capacidad — Servicios Administrados (Gerecia de PROCESOS)
