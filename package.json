@@ -9,7 +9,7 @@
     "test": "vitest run",
     "test:report": "vitest run --reporter=default --reporter=junit --outputFile=test-results/junit.xml",
     "preview": "vite preview",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",
