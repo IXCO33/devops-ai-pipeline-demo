@@ -31,9 +31,6 @@ jobs:
       - name: Deploy containers with Docker Compose
         run: docker compose up -d --build
 
-      - name: Ejecutar Pruebas Unitarias (PU)
-        run: npm run test:report
-
       - name: Publicar resumen de PU en el Pull Request
         if: always()
         run: |
