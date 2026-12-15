@@ -12,9 +12,10 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const diff = execSync(`git diff ${baseSha}..${headSha}`, {
-  maxBuffer: 1024 * 1024 * 4
-}).toString('utf8').slice(0, 24000);
+const diff = execSync(
+  `git diff ${baseSha}...${headSha} -- . ':(exclude)package-lock.json' ':(exclude)logo_files/*' ':(exclude)*.docx' ':(exclude)*.png' ':(exclude)*.jpg'`,
+  { encoding: 'utf8', maxBuffer: 1024 * 1024 * 20 }
+).slice(0, 30000);
 
 const prompt = [
   'Act\u00faa como revisor t\u00e9cnico senior en un pipeline DevOps/CI para una app React + Vite.',
