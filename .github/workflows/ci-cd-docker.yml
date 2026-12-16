@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Build Docker image (PR / CI check)
         run: docker build -t lab-app:pr-check .
@@ -22,7 +22,7 @@ jobs:
     runs-on: [ self-hosted, docker-lab ]
     steps:
       - name: Checkout main branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Provision .env into workspace
         shell: powershell
@@ -30,3 +30,18 @@ jobs:
 
       - name: Deploy containers with Docker Compose
         run: docker compose up -d --build
+
+      - name: Publicar resumen de PU en el Pull Request
+        if: always()
+        run: |
+          echo "## Reporte de Pruebas Unitarias (Vitest)" >> $GITHUB_STEP_SUMMARY
+          echo "Estado: **${{ job.status }}**" >> $GITHUB_STEP_SUMMARY
+          cat test-results/junit.xml >> $GITHUB_STEP_SUMMARY
+
+      - name: Guardar evidencia de pruebas (Artifact)
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reporte-pruebas-unitarias
+          path: test-results/junit.xml
+          retention-days: 30
