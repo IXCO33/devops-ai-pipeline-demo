@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Build Docker image (PR / CI check)
         run: docker build -t lab-app:pr-check .
@@ -22,7 +22,7 @@ jobs:
     runs-on: [ self-hosted, docker-lab ]
     steps:
       - name: Checkout main branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Provision .env into workspace
         shell: powershell
@@ -40,7 +40,7 @@ jobs:
 
       - name: Guardar evidencia de pruebas (Artifact)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: reporte-pruebas-unitarias
           path: test-results/junit.xml
