@@ -6,6 +6,7 @@ import chrome from 'selenium-webdriver/chrome.js';
 const APP_URL = process.env.APP_URL || 'http://localhost:5173';
 const TIMEOUT_MS = Number(process.env.E2E_TIMEOUT_MS || 12000);
 const ARTIFACTS_DIR = process.env.E2E_ARTIFACTS_DIR || 'test-results/e2e-artifacts';
+const CAPTURE_PASS_ARTIFACTS = process.env.E2E_CAPTURE_PASS !== 'false';
 
 function createChromeOptions() {
   const options = new chrome.Options();
@@ -20,7 +21,7 @@ function createChromeOptions() {
   return options;
 }
 
-async function captureFailureArtifacts(driver, stepName) {
+async function captureEvidence(driver, stepName, { includeHtml = false } = {}) {
   if (!driver) return;
 
   try {
@@ -35,13 +36,16 @@ async function captureFailureArtifacts(driver, stepName) {
     const screenshotPath = path.join(ARTIFACTS_DIR, `${baseName}.png`);
     await fs.writeFile(screenshotPath, Buffer.from(pngBase64, 'base64'));
 
-    const html = await driver.getPageSource();
-    const htmlPath = path.join(ARTIFACTS_DIR, `${baseName}.html`);
-    await fs.writeFile(htmlPath, html, 'utf8');
-
-    console.error(`Evidencia guardada en: ${screenshotPath} y ${htmlPath}`);
+    if (includeHtml) {
+      const html = await driver.getPageSource();
+      const htmlPath = path.join(ARTIFACTS_DIR, `${baseName}.html`);
+      await fs.writeFile(htmlPath, html, 'utf8');
+      console.error(`Evidencia guardada en: ${screenshotPath} y ${htmlPath}`);
+    } else {
+      console.log(`Evidencia guardada en: ${screenshotPath}`);
+    }
   } catch (artifactErr) {
-    console.error('No se pudo guardar evidencia de fallo:', artifactErr);
+    console.error('No se pudo guardar evidencia:', artifactErr);
   }
 }
 
@@ -121,7 +125,6 @@ async function clickTabByLabel(driver, label, expectedHeading = '') {
   }, TIMEOUT_MS);
 }
 
-
 async function selectNonDefaultOption(driver, selectElement) {
   const options = await selectElement.findElements(By.css('option'));
   for (const opt of options) {
@@ -139,7 +142,6 @@ async function selectNonDefaultOption(driver, selectElement) {
   }
   return null;
 }
-
 
 async function testTabsAndFilters() {
   const state = { currentStep: 'inicializacion' };
@@ -167,6 +169,9 @@ async function testTabsAndFilters() {
       state.currentStep = stepName;
       await clickTabByLabel(driver, label, heading);
       await collectors.assertClean(stepName);
+      if (CAPTURE_PASS_ARTIFACTS) {
+        await captureEvidence(driver, `${stepName}-pass`);
+      }
     }
 
     state.currentStep = 'filtros-select';
@@ -209,11 +214,15 @@ async function testTabsAndFilters() {
     }
     await collectors.assertClean('limpieza-filtros');
 
+    if (CAPTURE_PASS_ARTIFACTS) {
+      await captureEvidence(driver, 'filtros-pass');
+    }
+
     console.log(
       `OK - E2E pestanas y filtros en ${APP_URL} | filtros_probados=${appliedFilters}`
     );
   } catch (err) {
-    await captureFailureArtifacts(driver, state.currentStep);
+    await captureEvidence(driver, state.currentStep, { includeHtml: true });
     throw err;
   } finally {
     await driver.quit();
