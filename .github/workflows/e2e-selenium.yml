@@ -1,0 +1,56 @@
+name: E2E Selenium
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  selenium-e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build portal
+        run: npm run build
+
+      - name: Run E2E tests against Vite preview
+        env:
+          APP_URL: http://127.0.0.1:4173
+          E2E_ARTIFACTS_DIR: test-results/e2e-artifacts
+        run: |
+          npx vite preview --port 4173 --host 127.0.0.1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4173 >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          node test/e2e/smoke.test.mjs
+          node test/e2e/portal-tabs-filters.test.mjs
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-e2e-artifacts
+          path: test-results/e2e-artifacts/
+          if-no-files-found: ignore
