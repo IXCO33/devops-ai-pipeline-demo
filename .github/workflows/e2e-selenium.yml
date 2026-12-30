@@ -47,8 +47,8 @@ jobs:
           node test/e2e/smoke.test.mjs
           node test/e2e/portal-tabs-filters.test.mjs
 
-      - name: Upload failure artifacts
-        if: failure()
+      - name: Upload E2E artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: selenium-e2e-artifacts
